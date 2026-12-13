@@ -394,38 +394,47 @@
       opacity: 0.65;
     }
 
-    .avatar-marker {
+    .players-layer {
       position: absolute;
-      top: 50%;
-      left: 50%;
       z-index: 3;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .player-marker {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      gap: 3px;
+      transform: translate(-50%, -50%);
+      transition: left 180ms ease, top 180ms ease;
+    }
+
+    .player-avatar {
       display: grid;
       width: 54px;
       height: 54px;
       place-items: center;
-      transform: translate(-50%, -50%);
       border: 3px solid #fff;
       border-radius: 50%;
       background: #315d43;
       box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
       font-size: 1.65rem;
-      pointer-events: none;
     }
 
-    .avatar-name {
-      position: absolute;
-      top: calc(50% + 33px);
-      left: 50%;
-      z-index: 3;
+    .player-marker.is-self .player-avatar {
+      border-color: #ffe28a;
+    }
+
+    .player-name {
       padding: 3px 8px;
-      transform: translateX(-50%);
       border-radius: 6px;
       color: #fff;
       background: rgba(17, 39, 25, 0.78);
       font-size: 0.73rem;
       font-weight: 700;
       white-space: nowrap;
-      pointer-events: none;
     }
 
     .map-help {
@@ -748,9 +757,8 @@
         <section class="play-area" id="play-area" aria-label="Bản đồ nhặt vật phẩm">
           <div class="map-label">🌿 Bãi cỏ Ba Làng · Chạm vật phẩm để nhặt</div>
           <div class="world-items" id="world-items"></div>
-          <div class="avatar-marker" id="avatar-marker" aria-hidden="true">🧑</div>
-          <div class="avatar-name" id="avatar-name"></div>
-          <p class="map-help">Đồ dùng chung: ai nhặt trước sẽ lấy được. Chọn vị trí trên bản đồ, chọn ô túi rồi bấm Quăng để mọi người có thể nhặt.</p>
+          <div class="players-layer" id="players-layer" aria-label="Nhân vật đang chơi"></div>
+          <p class="map-help">Nhấp vào vị trí trống để di chuyển, vị trí tự lưu. Chọn ô túi rồi bấm Quăng để thả đồ gần nhân vật.</p>
         </section>
         <aside class="game-sidebar">
           <section aria-labelledby="inventory-title">

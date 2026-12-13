@@ -14,6 +14,7 @@ const characterMessage = document.querySelector("#character-message");
 const characterSubmit = document.querySelector("#character-submit");
 const gameMessage = document.querySelector("#game-message");
 const worldItemsElement = document.querySelector("#world-items");
+const playersLayer = document.querySelector("#players-layer");
 const inventoryGrid = document.querySelector("#inventory-grid");
 const itemDescription = document.querySelector("#item-description");
 const dropButton = document.querySelector("#drop-button");
@@ -24,10 +25,13 @@ let currentCharacter = null;
 let currentInventory = [];
 let itemDefinitions = new Map();
 let selectedSlot = null;
-let lastDropPosition = { x: 50, y: 50 };
 let gameChannel = null;
+let positionSaveTimer = null;
+let presenceTrackTimer = null;
+let positionSaveQueue = Promise.resolve();
 let worldRefreshTimer = null;
 let inventoryRefreshTimer = null;
+const playerMarkers = new Map();
 
 function showMessage(element, text, type = "") {
   element.textContent = text;
@@ -44,7 +48,7 @@ function describeError(error) {
   if (message.includes("EMPTY_SLOT")) return "Ô này không còn vật phẩm để quăng.";
   if (message.includes("INVALID_SLOT") || message.includes("INVALID_POSITION")) return "Vị trí vật phẩm không hợp lệ.";
   if (code === "23505") return "Tên nhân vật đã được sử dụng. Hãy chọn tên khác.";
-  if (code === "PGRST202" || code === "PGRST205") {
+  if (code === "PGRST202" || code === "PGRST204" || code === "PGRST205") {
     return "Chưa cài cơ sở dữ liệu game. Hãy chạy tệp supabase/setup.sql trong Supabase SQL Editor.";
   }
   if (message === "Invalid login credentials") return "Email hoặc mật khẩu chưa đúng.";
@@ -90,7 +94,7 @@ async function openSession(session) {
 
   const { data, error } = await supabase
     .from("characters")
-    .select("user_id, character_name, gender")
+    .select("user_id, character_name, gender, x, y, position_initialized")
     .eq("user_id", session.user.id)
     .maybeSingle();
 
@@ -115,12 +119,46 @@ function genderIcon(gender) {
   return "🧑";
 }
 
+function spawnPosition(userId) {
+  const hash = Array.from(userId).reduce(
+    (value, character) => (Math.imul(value, 31) + character.charCodeAt(0)) >>> 0,
+    7,
+  );
+  return {
+    x: 25 + (hash % 51),
+    y: 34 + (Math.floor(hash / 51) % 31),
+  };
+}
+
+function createPlayerMarker() {
+  const marker = document.createElement("div");
+  marker.className = "player-marker";
+
+  const avatar = document.createElement("span");
+  avatar.className = "player-avatar";
+  const name = document.createElement("span");
+  name.className = "player-name";
+  marker.append(avatar, name);
+  return marker;
+}
+
 async function enterGame(character) {
   currentCharacter = character;
+  if (!character.position_initialized) {
+    const position = spawnPosition(currentSession.user.id);
+    const { error } = await supabase.rpc("save_character_position", {
+      p_x: position.x,
+      p_y: position.y,
+    });
+    if (error) {
+      showDatabaseSetupError(error);
+      return;
+    }
+    currentCharacter = { ...character, ...position, position_initialized: true };
+  }
+
   showOnly(gameView);
   document.querySelector("#header-character-name").textContent = character.character_name;
-  document.querySelector("#avatar-name").textContent = character.character_name;
-  document.querySelector("#avatar-marker").textContent = genderIcon(character.gender);
   setGameMessage("Đang đồng bộ thế giới...", "");
 
   const { error: spawnError } = await supabase.rpc("ensure_world_loot");
@@ -173,6 +211,9 @@ function connectToWorld() {
         const { error } = await gameChannel.track({
           user_id: currentSession.user.id,
           character_name: currentCharacter.character_name,
+          gender: currentCharacter.gender,
+          x: currentCharacter.x,
+          y: currentCharacter.y,
         });
         if (error) setGameMessage(describeError(error), "error");
         renderOnlinePlayers();
@@ -289,15 +330,46 @@ function renderOnlinePlayers() {
   const players = new Map();
 
   Object.values(presences).flat().forEach((presence) => {
-    if (presence.user_id) players.set(presence.user_id, presence.character_name);
+    if (presence.user_id) players.set(presence.user_id, presence);
+  });
+
+  players.forEach((presence, userId) => {
+    const position = spawnPosition(userId);
+    const x = Number.isFinite(Number(presence.x))
+      ? Math.max(5, Math.min(95, Number(presence.x)))
+      : position.x;
+    const y = Number.isFinite(Number(presence.y))
+      ? Math.max(8, Math.min(90, Number(presence.y)))
+      : position.y;
+    let marker = playerMarkers.get(userId);
+    if (!marker) {
+      marker = createPlayerMarker();
+      playerMarkers.set(userId, marker);
+      playersLayer.append(marker);
+    }
+    marker.className = userId === currentSession.user.id ? "player-marker is-self" : "player-marker";
+    marker.style.left = `${x}%`;
+    marker.style.top = `${y}%`;
+    marker.setAttribute("aria-label", presence.character_name || "Người chơi");
+    const avatar = marker.querySelector(".player-avatar");
+    avatar.textContent = genderIcon(presence.gender);
+    const name = marker.querySelector(".player-name");
+    name.textContent = presence.character_name || "Người chơi";
+  });
+
+  playerMarkers.forEach((marker, userId) => {
+    if (!players.has(userId)) {
+      marker.remove();
+      playerMarkers.delete(userId);
+    }
   });
 
   const onlineList = document.querySelector("#online-list");
   onlineList.replaceChildren();
-  players.forEach((name) => {
+  players.forEach((presence) => {
     const player = document.createElement("span");
     player.className = "online-player";
-    player.textContent = name || "Người chơi";
+    player.textContent = presence.character_name || "Người chơi";
     onlineList.append(player);
   });
 
@@ -336,13 +408,61 @@ inventoryGrid.addEventListener("click", (event) => {
 });
 
 playArea.addEventListener("click", (event) => {
-  if (event.target.closest(".world-loot") || event.target.closest(".avatar-marker")) return;
+  if (
+    event.target.closest(".world-loot")
+    || event.target.closest(".player-marker")
+    || event.target.closest(".map-label")
+    || event.target.closest(".map-help")
+  ) return;
   const bounds = playArea.getBoundingClientRect();
-  lastDropPosition = {
+  const position = {
     x: Math.max(3, Math.min(97, Math.round(((event.clientX - bounds.left) / bounds.width) * 100))),
     y: Math.max(7, Math.min(93, Math.round(((event.clientY - bounds.top) / bounds.height) * 100))),
   };
-  setGameMessage("Đã chọn vị trí quăng đồ trên bản đồ.", "");
+  currentCharacter = { ...currentCharacter, ...position };
+  const ownMarker = playerMarkers.get(currentSession.user.id);
+  if (ownMarker) {
+    ownMarker.style.left = `${position.x}%`;
+    ownMarker.style.top = `${position.y}%`;
+  }
+
+  clearTimeout(presenceTrackTimer);
+  presenceTrackTimer = setTimeout(() => {
+    if (!gameChannel || !currentSession || !currentCharacter) return;
+    void gameChannel.track({
+      user_id: currentSession.user.id,
+      character_name: currentCharacter.character_name,
+      gender: currentCharacter.gender,
+      x: currentCharacter.x,
+      y: currentCharacter.y,
+    }).then(({ error }) => {
+      if (error) setGameMessage(describeError(error), "error");
+    }).catch((error) => {
+      setGameMessage(describeError(error), "error");
+    });
+  }, 80);
+
+  clearTimeout(positionSaveTimer);
+  const savedPosition = { ...position };
+  positionSaveTimer = setTimeout(() => {
+    positionSaveQueue = positionSaveQueue.then(async () => {
+      if (
+        !currentSession
+        || !currentCharacter
+        || savedPosition.x !== currentCharacter.x
+        || savedPosition.y !== currentCharacter.y
+      ) return;
+
+      const { error } = await supabase.rpc("save_character_position", {
+        p_x: savedPosition.x,
+        p_y: savedPosition.y,
+      });
+      if (error) setGameMessage(describeError(error), "error");
+    }).catch((error) => {
+      setGameMessage(describeError(error), "error");
+    });
+  }, 250);
+  setGameMessage("Đã di chuyển. Vị trí được lưu tự động.", "success");
 });
 
 dropButton.addEventListener("click", async () => {
@@ -351,8 +471,8 @@ dropButton.addEventListener("click", async () => {
 
   const { error } = await supabase.rpc("drop_inventory_item", {
     p_slot: selectedSlot,
-    p_x: lastDropPosition.x,
-    p_y: lastDropPosition.y,
+    p_x: currentCharacter.x,
+    p_y: currentCharacter.y,
   });
 
   if (error) {
@@ -381,7 +501,7 @@ document.querySelector("#character-form").addEventListener("submit", async (even
   const { data, error } = await supabase
     .from("characters")
     .insert(character)
-    .select("user_id, character_name, gender")
+    .select("user_id, character_name, gender, x, y, position_initialized")
     .single();
 
   if (error) {
@@ -462,6 +582,10 @@ supabase.auth.onAuthStateChange((event) => {
   if (event === "SIGNED_OUT") {
     if (gameChannel) void supabase.removeChannel(gameChannel);
     gameChannel = null;
+    clearTimeout(positionSaveTimer);
+    clearTimeout(presenceTrackTimer);
+    playerMarkers.clear();
+    playersLayer.replaceChildren();
     currentSession = null;
     currentCharacter = null;
     currentInventory = [];

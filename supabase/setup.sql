@@ -4,9 +4,19 @@ create table if not exists public.characters (
   user_id uuid primary key references auth.users (id) on delete cascade,
   character_name text not null check (char_length(character_name) between 2 and 20),
   gender text not null check (gender in ('male', 'female', 'other')),
+  x smallint not null default 50 check (x between 3 and 97),
+  y smallint not null default 50 check (y between 7 and 93),
+  position_initialized boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.characters
+  add column if not exists x smallint not null default 50 check (x between 3 and 97);
+alter table public.characters
+  add column if not exists y smallint not null default 50 check (y between 7 and 93);
+alter table public.characters
+  add column if not exists position_initialized boolean not null default false;
 
 create unique index if not exists characters_character_name_lower_uidx
   on public.characters (lower(character_name));
@@ -312,12 +322,46 @@ begin
 end;
 $$;
 
+create or replace function public.save_character_position(
+  p_x smallint,
+  p_y smallint
+)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_user_id uuid := auth.uid();
+begin
+  if v_user_id is null then
+    raise exception 'AUTH_REQUIRED';
+  end if;
+  if p_x < 3 or p_x > 97 or p_y < 7 or p_y > 93 then
+    raise exception 'INVALID_POSITION';
+  end if;
+
+  update public.characters
+  set x = p_x,
+      y = p_y,
+      position_initialized = true,
+      updated_at = now()
+  where user_id = v_user_id;
+
+  if not found then
+    raise exception 'CHARACTER_REQUIRED';
+  end if;
+end;
+$$;
+
 revoke all on function public.ensure_world_loot() from public, anon;
 revoke all on function public.pickup_world_item(uuid) from public, anon;
 revoke all on function public.drop_inventory_item(smallint, smallint, smallint) from public, anon;
+revoke all on function public.save_character_position(smallint, smallint) from public, anon;
 grant execute on function public.ensure_world_loot() to authenticated;
 grant execute on function public.pickup_world_item(uuid) to authenticated;
 grant execute on function public.drop_inventory_item(smallint, smallint, smallint) to authenticated;
+grant execute on function public.save_character_position(smallint, smallint) to authenticated;
 
 do $$
 begin
