@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#17251f">
-  <title>Đăng nhập | Ba Làng</title>
+  <title>Ba Làng | Phiêu lưu</title>
   <style>
     :root {
       color-scheme: light;
@@ -37,7 +37,7 @@
     }
 
     main {
-      width: min(100%, 980px);
+      width: min(100%, 1280px);
     }
 
     .auth-layout {
@@ -245,6 +245,346 @@
       text-align: center;
     }
 
+    .setup-card {
+      width: min(100%, 520px);
+      margin: 0 auto;
+    }
+
+    .setup-card .field {
+      margin-top: 18px;
+    }
+
+    select {
+      width: 100%;
+      min-height: 47px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+    }
+
+    .game-shell {
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 22px;
+      color: var(--ink);
+      background: #f7f8f5;
+      box-shadow: 0 24px 80px rgba(10, 23, 16, 0.3);
+    }
+
+    .game-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 22px;
+      color: #f7fbf8;
+      background: #203a2e;
+    }
+
+    .game-brand {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 750;
+      letter-spacing: 0.01em;
+    }
+
+    .player-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #deebe2;
+      font-size: 0.86rem;
+    }
+
+    .online-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 5px;
+      border-radius: 50%;
+      background: #8bd19f;
+      box-shadow: 0 0 0 3px rgba(139, 209, 159, 0.15);
+    }
+
+    .logout-button {
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 9px;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+      font: inherit;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      min-height: 590px;
+    }
+
+    .play-area {
+      position: relative;
+      min-height: 590px;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        linear-gradient(rgba(24, 55, 39, 0.28), rgba(24, 55, 39, 0.5)),
+        url("anh/cong-lang-ba-lang-huyen.png") center / cover no-repeat,
+        #719268;
+    }
+
+    .play-area::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 50%, rgba(234, 221, 163, 0.28), transparent 40%),
+        linear-gradient(135deg, rgba(47, 105, 66, 0.18), rgba(17, 47, 36, 0.4));
+      content: "";
+    }
+
+    .map-label {
+      position: absolute;
+      top: 16px;
+      left: 18px;
+      padding: 8px 11px;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: 9px;
+      color: #fff;
+      background: rgba(23, 43, 31, 0.56);
+      font-size: 0.8rem;
+      font-weight: 650;
+      backdrop-filter: blur(8px);
+    }
+
+    .world-items {
+      position: absolute;
+      inset: 0;
+    }
+
+    .world-loot {
+      position: absolute;
+      z-index: 1;
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      transform: translate(-50%, -50%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 5px 16px rgba(20, 38, 25, 0.24);
+      font-size: 1.22rem;
+      cursor: pointer;
+      transition: transform 120ms ease, box-shadow 120ms ease;
+    }
+
+    .world-loot:hover:not(:disabled) {
+      z-index: 2;
+      transform: translate(-50%, -58%) scale(1.12);
+      box-shadow: 0 8px 22px rgba(20, 38, 25, 0.34);
+    }
+
+    .world-loot:disabled {
+      cursor: wait;
+      opacity: 0.65;
+    }
+
+    .avatar-marker {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 3;
+      display: grid;
+      width: 54px;
+      height: 54px;
+      place-items: center;
+      transform: translate(-50%, -50%);
+      border: 3px solid #fff;
+      border-radius: 50%;
+      background: #315d43;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+      font-size: 1.65rem;
+      pointer-events: none;
+    }
+
+    .avatar-name {
+      position: absolute;
+      top: calc(50% + 33px);
+      left: 50%;
+      z-index: 3;
+      padding: 3px 8px;
+      transform: translateX(-50%);
+      border-radius: 6px;
+      color: #fff;
+      background: rgba(17, 39, 25, 0.78);
+      font-size: 0.73rem;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .map-help {
+      position: absolute;
+      right: 14px;
+      bottom: 13px;
+      left: 14px;
+      margin: 0;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.76rem;
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+    }
+
+    .game-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 20px;
+      border-left: 1px solid #e7ebe6;
+      background: #fbfcfa;
+    }
+
+    .side-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 12px;
+      font-size: 0.98rem;
+      font-weight: 750;
+    }
+
+    .side-heading small {
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 500;
+    }
+
+    .inventory-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .inventory-slot {
+      display: grid;
+      aspect-ratio: 1;
+      min-width: 0;
+      place-items: center;
+      position: relative;
+      border: 1px solid #dfe5df;
+      border-radius: 9px;
+      color: var(--ink);
+      background: #f1f4ef;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .inventory-slot:hover,
+    .inventory-slot[aria-pressed="true"] {
+      border-color: var(--green);
+      background: #e7f0e8;
+      box-shadow: 0 0 0 2px rgba(47, 104, 77, 0.12);
+    }
+
+    .slot-icon {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .slot-quantity {
+      position: absolute;
+      right: 4px;
+      bottom: 2px;
+      font-size: 0.66rem;
+      font-weight: 750;
+    }
+
+    .empty-slot-number {
+      color: #aab3ab;
+      font-size: 0.68rem;
+    }
+
+    .item-details {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 52px;
+      padding: 9px 10px;
+      border: 1px solid #e5e9e4;
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .item-description {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.77rem;
+      line-height: 1.4;
+    }
+
+    .drop-button {
+      flex: 0 0 auto;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 8px;
+      color: #fff;
+      background: #a64437;
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .drop-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+
+    .online-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 85px;
+      overflow: auto;
+    }
+
+    .online-player {
+      padding: 5px 8px;
+      border: 1px solid #e3e9e3;
+      border-radius: 99px;
+      color: #3a5543;
+      background: #f0f5f0;
+      font-size: 0.72rem;
+    }
+
+    .game-message {
+      min-height: 32px;
+      margin: auto 0 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: #58665c;
+      background: #edf2ed;
+      font-size: 0.76rem;
+      line-height: 1.4;
+    }
+
+    .game-message[data-type="error"] {
+      color: #9c2f25;
+      background: #fcedeb;
+    }
+
+    .game-message[data-type="success"] {
+      color: #24543d;
+      background: #eaf4eb;
+    }
+
     [hidden] {
       display: none !important;
     }
@@ -280,6 +620,41 @@
         width: min(100%, 420px);
         padding: 27px 23px;
       }
+
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .play-area {
+        min-height: 430px;
+      }
+
+      .game-sidebar {
+        border-top: 1px solid #e7ebe6;
+        border-left: 0;
+      }
+
+      .game-header {
+        align-items: flex-start;
+        padding: 14px;
+      }
+
+      .player-header {
+        align-items: flex-end;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .world-loot {
+        width: 34px;
+        height: 34px;
+        border-radius: 11px;
+        font-size: 1.05rem;
+      }
+
+      .inventory-grid {
+        gap: 8px;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -292,12 +667,12 @@
 </head>
 <body>
   <main>
-    <div class="auth-layout">
-      <section class="intro" aria-labelledby="welcome-title">
+    <section class="auth-layout" id="auth-view">
+      <div class="intro">
         <p class="eyebrow">Ba Làng · Thanh Hóa</p>
-        <h1 id="welcome-title">Xin chào,<br>người Ba Làng.</h1>
-        <p class="intro-copy">Đăng nhập để kết nối và cùng lưu giữ những câu chuyện thân thương của quê mình.</p>
-      </section>
+        <h1>Phiêu lưu<br>cùng bạn bè.</h1>
+        <p class="intro-copy">Đăng nhập để tạo nhân vật, khám phá bản đồ và nhặt vật phẩm cùng mọi người.</p>
+      </div>
 
       <section class="auth-card" aria-labelledby="form-title">
         <header class="card-heading">
@@ -335,119 +710,67 @@
 
         <p class="fine-print">Thông tin tài khoản được xác thực an toàn qua Supabase.</p>
       </section>
-    </div>
+    </section>
+
+    <section class="auth-card setup-card" id="character-view" aria-labelledby="character-title" hidden>
+      <header class="card-heading">
+        <h2 id="character-title">Tạo nhân vật</h2>
+        <p>Chọn tên và giới tính cho nhân vật của bạn.</p>
+      </header>
+      <form id="character-form">
+        <div class="field">
+          <label for="character-name">Tên nhân vật</label>
+          <input id="character-name" name="character-name" minlength="2" maxlength="20" autocomplete="nickname" placeholder="Tên từ 2 đến 20 ký tự" required>
+        </div>
+        <div class="field">
+          <label for="character-gender">Giới tính</label>
+          <select id="character-gender" name="character-gender" required>
+            <option value="male">Nam</option>
+            <option value="female">Nữ</option>
+            <option value="other">Khác / không muốn nêu</option>
+          </select>
+        </div>
+        <button class="submit-button" id="character-submit" type="submit">Vào thế giới</button>
+        <p class="message" id="character-message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="game-shell" id="game-view" aria-label="Thế giới Ba Làng" hidden>
+      <header class="game-header">
+        <p class="game-brand">Ba Làng · Thế giới phiêu lưu</p>
+        <div class="player-header">
+          <span><span class="online-dot"></span><span id="online-count">1</span> đang chơi</span>
+          <span id="header-character-name"></span>
+          <button class="logout-button" id="logout-button" type="button">Đăng xuất</button>
+        </div>
+      </header>
+      <div class="game-layout">
+        <section class="play-area" id="play-area" aria-label="Bản đồ nhặt vật phẩm">
+          <div class="map-label">🌿 Bãi cỏ Ba Làng · Chạm vật phẩm để nhặt</div>
+          <div class="world-items" id="world-items"></div>
+          <div class="avatar-marker" id="avatar-marker" aria-hidden="true">🧑</div>
+          <div class="avatar-name" id="avatar-name"></div>
+          <p class="map-help">Đồ dùng chung: ai nhặt trước sẽ lấy được. Chọn vị trí trên bản đồ, chọn ô túi rồi bấm Quăng để mọi người có thể nhặt.</p>
+        </section>
+        <aside class="game-sidebar">
+          <section aria-labelledby="inventory-title">
+            <h2 class="side-heading" id="inventory-title">Hành trang <small><span id="occupied-slots">0</span>/25 ô</small></h2>
+            <div class="inventory-grid" id="inventory-grid" aria-label="25 ô hành trang"></div>
+            <div class="item-details">
+              <p class="item-description" id="item-description">Chọn vật phẩm để xem chi tiết.</p>
+              <button class="drop-button" id="drop-button" type="button" disabled>Quăng</button>
+            </div>
+          </section>
+          <section aria-labelledby="online-title">
+            <h2 class="side-heading" id="online-title">Người chơi online <small id="online-caption">Đang kết nối...</small></h2>
+            <div class="online-list" id="online-list"></div>
+          </section>
+          <p class="game-message" id="game-message" role="status" aria-live="polite">Đang tải thế giới...</p>
+        </aside>
+      </div>
+    </section>
   </main>
 
-  <script type="module">
-    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-
-    // Replace these with the project URL and publishable/anon key from Supabase.
-    const SUPABASE_URL = "https://rqfisrtzlpasuhsjkrki.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJxZmlzcnR6bHBhc3Voc2prcmtpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMDQ3NjcsImV4cCI6MjExMjY4MDc2N30.SX9P5E9z7KiSq4kWn9wGF8wFLsNRzQCl2kYQkYSa5_o";
-    const isConfigured = SUPABASE_URL.startsWith("https://")
-      && !SUPABASE_URL.includes("YOUR_")
-      && !SUPABASE_ANON_KEY.includes("YOUR_");
-    const supabase = isConfigured
-      ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
-
-    const form = document.querySelector("#auth-form");
-    const tabs = [...document.querySelectorAll(".tab")];
-    const title = document.querySelector("#form-title");
-    const description = document.querySelector("#form-description");
-    const confirmField = document.querySelector("#confirm-field");
-    const confirmPassword = document.querySelector("#confirm-password");
-    const password = document.querySelector("#password");
-    const submitButton = document.querySelector("#submit-button");
-    const message = document.querySelector("#message");
-    const passwordToggle = document.querySelector(".password-toggle");
-    let mode = "login";
-
-    function showMessage(text, type = "") {
-      message.textContent = text;
-      message.dataset.type = type;
-    }
-
-    function setMode(nextMode) {
-      mode = nextMode;
-      const isSignup = mode === "signup";
-      tabs.forEach((tab) => {
-        tab.setAttribute("aria-selected", String(tab.dataset.mode === mode));
-      });
-      title.textContent = isSignup ? "Tạo tài khoản mới" : "Chào mừng bạn";
-      description.textContent = isSignup
-        ? "Đăng ký bằng email và mật khẩu"
-        : "Đăng nhập vào tài khoản của bạn";
-      confirmField.hidden = !isSignup;
-      confirmPassword.required = isSignup;
-      password.autocomplete = isSignup ? "new-password" : "current-password";
-      submitButton.textContent = isSignup ? "Tạo tài khoản" : "Đăng nhập";
-      showMessage("");
-    }
-
-    tabs.forEach((tab) => {
-      tab.addEventListener("click", () => setMode(tab.dataset.mode));
-    });
-
-    passwordToggle.addEventListener("click", () => {
-      const shouldShow = password.type === "password";
-      password.type = shouldShow ? "text" : "password";
-      confirmPassword.type = shouldShow ? "text" : "password";
-      passwordToggle.textContent = shouldShow ? "Ẩn" : "Hiện";
-      passwordToggle.setAttribute("aria-label", shouldShow ? "Ẩn mật khẩu" : "Hiện mật khẩu");
-      passwordToggle.setAttribute("aria-pressed", String(shouldShow));
-    });
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      showMessage("");
-
-      if (!supabase) {
-        showMessage("Chưa cấu hình Supabase. Hãy thêm Project URL và anon key vào index.html.", "error");
-        return;
-      }
-
-      const email = form.elements.email.value.trim();
-      const passwordValue = form.elements.password.value;
-
-      if (mode === "signup" && passwordValue !== confirmPassword.value) {
-        showMessage("Mật khẩu nhập lại chưa khớp.", "error");
-        confirmPassword.focus();
-        return;
-      }
-
-      submitButton.disabled = true;
-      submitButton.textContent = mode === "signup" ? "Đang tạo tài khoản..." : "Đang đăng nhập...";
-
-      try {
-        if (mode === "signup") {
-          const { data, error } = await supabase.auth.signUp({
-            email,
-            password: passwordValue,
-          });
-          if (error) throw error;
-
-          showMessage(
-            data.session
-              ? "Đăng ký thành công! Bạn đã được đăng nhập."
-              : "Đăng ký thành công! Hãy kiểm tra email để xác nhận tài khoản.",
-            "success",
-          );
-        } else {
-          const { error } = await supabase.auth.signInWithPassword({
-            email,
-            password: passwordValue,
-          });
-          if (error) throw error;
-          showMessage("Đăng nhập thành công!", "success");
-        }
-      } catch (error) {
-        showMessage(error.message || "Không thể hoàn tất yêu cầu. Vui lòng thử lại.", "error");
-      } finally {
-        submitButton.disabled = false;
-        submitButton.textContent = mode === "signup" ? "Tạo tài khoản" : "Đăng nhập";
-      }
-    });
-  </script>
+  <script type="module" src="game.js"></script>
 </body>
 </html>
