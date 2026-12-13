@@ -48,8 +48,14 @@ function describeError(error) {
   if (message.includes("EMPTY_SLOT")) return "Ô này không còn vật phẩm để quăng.";
   if (message.includes("INVALID_SLOT") || message.includes("INVALID_POSITION")) return "Vị trí vật phẩm không hợp lệ.";
   if (code === "23505") return "Tên nhân vật đã được sử dụng. Hãy chọn tên khác.";
-  if (code === "PGRST202" || code === "PGRST204" || code === "PGRST205") {
-    return "Chưa cài cơ sở dữ liệu game. Hãy chạy tệp supabase/setup.sql trong Supabase SQL Editor.";
+  if (
+    code === "PGRST202"
+    || code === "PGRST204"
+    || code === "PGRST205"
+    || code === "42703"
+    || /column .* does not exist/i.test(message)
+  ) {
+    return "Cơ sở dữ liệu game chưa được cập nhật. Hãy chạy lại toàn bộ supabase/setup.sql trong đúng dự án Supabase.";
   }
   if (message === "Invalid login credentials") return "Email hoặc mật khẩu chưa đúng.";
   if (message.includes("Email not confirmed")) return "Hãy xác nhận email trước khi đăng nhập.";
