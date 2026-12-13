@@ -1,11 +1,25 @@
-<<<<<<< HEAD
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Xin chào</title>
+  <meta name="theme-color" content="#17251f">
+  <title>Đăng nhập | Ba Làng</title>
   <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      --ink: #1d2924;
+      --muted: #6d7972;
+      --green: #2f684d;
+      --green-dark: #24543d;
+      --line: #e4e9e5;
+    }
+
     * {
       box-sizing: border-box;
     }
@@ -15,67 +29,425 @@
       margin: 0;
       display: grid;
       place-items: center;
+      padding: 32px 20px;
       color: #fff;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
       background:
-        linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.45)),
+        linear-gradient(115deg, rgba(15, 32, 25, 0.72), rgba(15, 32, 25, 0.2)),
         url("anh/cong-lang-ba-lang-huyen.png") center / cover no-repeat fixed;
     }
 
-    h1 {
-      margin: 0;
-      padding: 1rem 2rem;
-      font-size: clamp(3rem, 12vw, 7rem);
-      font-weight: 700;
-      text-align: center;
-      text-shadow: 0 3px 18px rgba(0, 0, 0, 0.55);
-    }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>xin chào</h1>
-  </main>
-</body>
-</html>
-=======
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Xin chào</title>
-  <style>
-    * {
-      box-sizing: border-box;
+    main {
+      width: min(100%, 980px);
     }
 
-    body {
-      min-height: 100vh;
-      margin: 0;
+    .auth-layout {
       display: grid;
-      place-items: center;
-      color: #fff;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      background:
-        linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.45)),
-        url("anh/cong-lang-ba-lang-huyen.png") center / cover no-repeat fixed;
+      grid-template-columns: 1fr 420px;
+      align-items: center;
+      gap: clamp(32px, 7vw, 88px);
+    }
+
+    .intro {
+      max-width: 430px;
+      padding: 20px 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 20px;
+      color: #e1eee6;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 25px;
+      height: 1px;
+      background: #d3e6d9;
+      content: "";
     }
 
     h1 {
       margin: 0;
-      padding: 1rem 2rem;
-      font-size: clamp(3rem, 12vw, 7rem);
+      font-size: clamp(2.5rem, 6vw, 4.7rem);
+      line-height: 1.05;
+      letter-spacing: -0.055em;
+      text-shadow: 0 3px 22px rgba(0, 0, 0, 0.18);
+    }
+
+    .intro-copy {
+      max-width: 360px;
+      margin: 20px 0 0;
+      color: rgba(255, 255, 255, 0.83);
+      font-size: 1.05rem;
+      line-height: 1.7;
+    }
+
+    .auth-card {
+      padding: 34px;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 22px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.97);
+      box-shadow: 0 24px 80px rgba(10, 23, 16, 0.28);
+    }
+
+    .card-heading {
+      margin-bottom: 24px;
+    }
+
+    .card-heading h2 {
+      margin: 0;
+      font-size: 1.55rem;
+      letter-spacing: -0.035em;
+    }
+
+    .card-heading p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 24px;
+      border-radius: 12px;
+      background: #f0f3f1;
+    }
+
+    .tab {
+      min-height: 42px;
+      border: 0;
+      border-radius: 9px;
+      color: var(--muted);
+      background: transparent;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .tab[aria-selected="true"] {
+      color: var(--ink);
+      background: #fff;
+      box-shadow: 0 1px 5px rgba(25, 43, 33, 0.12);
+    }
+
+    .field {
+      margin-bottom: 17px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 0.86rem;
+      font-weight: 650;
+    }
+
+    input {
+      width: 100%;
+      min-height: 47px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      outline: none;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+      font-size: 0.94rem;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    input::placeholder {
+      color: #a0aaa4;
+    }
+
+    input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(47, 104, 77, 0.13);
+    }
+
+    .password-wrap {
+      position: relative;
+    }
+
+    .password-wrap input {
+      padding-right: 68px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      padding: 4px 0;
+      transform: translateY(-50%);
+      border: 0;
+      color: var(--green);
+      background: transparent;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .submit-button {
+      width: 100%;
+      min-height: 49px;
+      margin-top: 5px;
+      border: 0;
+      border-radius: 10px;
+      color: #fff;
+      background: var(--green);
+      font: inherit;
       font-weight: 700;
+      cursor: pointer;
+      transition: background 150ms ease, transform 150ms ease;
+    }
+
+    .submit-button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: var(--green-dark);
+    }
+
+    .submit-button:disabled {
+      cursor: wait;
+      opacity: 0.72;
+    }
+
+    .message {
+      min-height: 21px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+
+    .message[data-type="error"] {
+      color: #b42318;
+    }
+
+    .message[data-type="success"] {
+      color: var(--green-dark);
+    }
+
+    .fine-print {
+      margin: 17px 0 0;
+      color: #7c8780;
+      font-size: 0.76rem;
+      line-height: 1.55;
       text-align: center;
-      text-shadow: 0 3px 18px rgba(0, 0, 0, 0.55);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 24px 16px;
+        background-attachment: scroll;
+      }
+
+      .auth-layout {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 18px;
+      }
+
+      .intro {
+        max-width: 420px;
+        padding: 0;
+        text-align: center;
+      }
+
+      .eyebrow {
+        margin-bottom: 12px;
+      }
+
+      .intro-copy {
+        margin: 11px auto 0;
+        font-size: 0.94rem;
+      }
+
+      .auth-card {
+        width: min(100%, 420px);
+        padding: 27px 23px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
 <body>
   <main>
-    <h1>xin chào</h1>
+    <div class="auth-layout">
+      <section class="intro" aria-labelledby="welcome-title">
+        <p class="eyebrow">Ba Làng · Thanh Hóa</p>
+        <h1 id="welcome-title">Xin chào,<br>người Ba Làng.</h1>
+        <p class="intro-copy">Đăng nhập để kết nối và cùng lưu giữ những câu chuyện thân thương của quê mình.</p>
+      </section>
+
+      <section class="auth-card" aria-labelledby="form-title">
+        <header class="card-heading">
+          <h2 id="form-title">Chào mừng bạn</h2>
+          <p id="form-description">Đăng nhập vào tài khoản của bạn</p>
+        </header>
+
+        <div class="tabs" role="tablist" aria-label="Chọn hình thức tài khoản">
+          <button class="tab" id="login-tab" type="button" role="tab" aria-selected="true" aria-controls="auth-form" data-mode="login">Đăng nhập</button>
+          <button class="tab" id="signup-tab" type="button" role="tab" aria-selected="false" aria-controls="auth-form" data-mode="signup">Đăng ký</button>
+        </div>
+
+        <form id="auth-form">
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="ban@example.com" required>
+          </div>
+
+          <div class="field">
+            <label for="password">Mật khẩu</label>
+            <div class="password-wrap">
+              <input id="password" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="Ít nhất 6 ký tự" required>
+              <button class="password-toggle" type="button" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+            </div>
+          </div>
+
+          <div class="field" id="confirm-field" hidden>
+            <label for="confirm-password">Nhập lại mật khẩu</label>
+            <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" minlength="6" placeholder="Nhập lại mật khẩu">
+          </div>
+
+          <button class="submit-button" id="submit-button" type="submit">Đăng nhập</button>
+          <p class="message" id="message" role="status" aria-live="polite"></p>
+        </form>
+
+        <p class="fine-print">Thông tin tài khoản được xác thực an toàn qua Supabase.</p>
+      </section>
+    </div>
   </main>
+
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+    // Replace these with the project URL and publishable/anon key from Supabase.
+    const SUPABASE_URL = "https://rqfisrtzlpasuhsjkrki.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJxZmlzcnR6bHBhc3Voc2prcmtpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMDQ3NjcsImV4cCI6MjExMjY4MDc2N30.SX9P5E9z7KiSq4kWn9wGF8wFLsNRzQCl2kYQkYSa5_o";
+    const isConfigured = SUPABASE_URL.startsWith("https://")
+      && !SUPABASE_URL.includes("YOUR_")
+      && !SUPABASE_ANON_KEY.includes("YOUR_");
+    const supabase = isConfigured
+      ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const form = document.querySelector("#auth-form");
+    const tabs = [...document.querySelectorAll(".tab")];
+    const title = document.querySelector("#form-title");
+    const description = document.querySelector("#form-description");
+    const confirmField = document.querySelector("#confirm-field");
+    const confirmPassword = document.querySelector("#confirm-password");
+    const password = document.querySelector("#password");
+    const submitButton = document.querySelector("#submit-button");
+    const message = document.querySelector("#message");
+    const passwordToggle = document.querySelector(".password-toggle");
+    let mode = "login";
+
+    function showMessage(text, type = "") {
+      message.textContent = text;
+      message.dataset.type = type;
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      const isSignup = mode === "signup";
+      tabs.forEach((tab) => {
+        tab.setAttribute("aria-selected", String(tab.dataset.mode === mode));
+      });
+      title.textContent = isSignup ? "Tạo tài khoản mới" : "Chào mừng bạn";
+      description.textContent = isSignup
+        ? "Đăng ký bằng email và mật khẩu"
+        : "Đăng nhập vào tài khoản của bạn";
+      confirmField.hidden = !isSignup;
+      confirmPassword.required = isSignup;
+      password.autocomplete = isSignup ? "new-password" : "current-password";
+      submitButton.textContent = isSignup ? "Tạo tài khoản" : "Đăng nhập";
+      showMessage("");
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => setMode(tab.dataset.mode));
+    });
+
+    passwordToggle.addEventListener("click", () => {
+      const shouldShow = password.type === "password";
+      password.type = shouldShow ? "text" : "password";
+      confirmPassword.type = shouldShow ? "text" : "password";
+      passwordToggle.textContent = shouldShow ? "Ẩn" : "Hiện";
+      passwordToggle.setAttribute("aria-label", shouldShow ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+      passwordToggle.setAttribute("aria-pressed", String(shouldShow));
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      showMessage("");
+
+      if (!supabase) {
+        showMessage("Chưa cấu hình Supabase. Hãy thêm Project URL và anon key vào index.html.", "error");
+        return;
+      }
+
+      const email = form.elements.email.value.trim();
+      const passwordValue = form.elements.password.value;
+
+      if (mode === "signup" && passwordValue !== confirmPassword.value) {
+        showMessage("Mật khẩu nhập lại chưa khớp.", "error");
+        confirmPassword.focus();
+        return;
+      }
+
+      submitButton.disabled = true;
+      submitButton.textContent = mode === "signup" ? "Đang tạo tài khoản..." : "Đang đăng nhập...";
+
+      try {
+        if (mode === "signup") {
+          const { data, error } = await supabase.auth.signUp({
+            email,
+            password: passwordValue,
+          });
+          if (error) throw error;
+
+          showMessage(
+            data.session
+              ? "Đăng ký thành công! Bạn đã được đăng nhập."
+              : "Đăng ký thành công! Hãy kiểm tra email để xác nhận tài khoản.",
+            "success",
+          );
+        } else {
+          const { error } = await supabase.auth.signInWithPassword({
+            email,
+            password: passwordValue,
+          });
+          if (error) throw error;
+          showMessage("Đăng nhập thành công!", "success");
+        }
+      } catch (error) {
+        showMessage(error.message || "Không thể hoàn tất yêu cầu. Vui lòng thử lại.", "error");
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = mode === "signup" ? "Tạo tài khoản" : "Đăng nhập";
+      }
+    });
+  </script>
 </body>
 </html>
->>>>>>> 5305112c009a2bc7448abf7a7fe3e3891dbb237b
